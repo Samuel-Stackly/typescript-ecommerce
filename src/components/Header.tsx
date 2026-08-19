@@ -11,21 +11,40 @@ import {
   Sun,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
-import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 
-const navLinks = [
+type NavChild = { label: string; to: string };
+
+type NavItem = {
+  label: string;
+  to?: string;
+  children?: NavChild[];
+};
+
+const navLinks: NavItem[] = [
   { label: "Homes", to: "/" },
-  { label: "Pages", to: "/login" },
-  { label: "Products", to: "/shop" },
+  {
+    label: "Pages",
+    children: [
+      { label: "About", to: "/about" },
+      { label: "Contact", to: "/contact" },
+    ],
+  },
+  {
+    label: "Products",
+    children: [
+      { label: "Products", to: "/shop" },
+      { label: "Single Product", to: "/product" },
+      { label: "Single Product Pay", to: "/product-checkout" },
+    ],
+  },
   { label: "Contact", to: "/contact" },
 ];
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-const { itemCount } = useCart();
-const { user, logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <header className="bg-white dark:bg-gray-950">
@@ -52,33 +71,66 @@ const { user, logout } = useAuth();
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-semibold text-gray-800 dark:text-gray-100 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400"
-            >
-              {link.label}
-              <ChevronDown size={14} className="text-gray-400" />
-            </Link>
-          ))}
+          {navLinks.map((link) =>
+            link.children ? (
+              <div key={link.label} className="group relative">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400"
+                >
+                  {link.label}
+                  <ChevronDown size={14} className="text-gray-400" />
+                </button>
+                <div className="invisible absolute left-0 top-full z-30 min-w-[200px] pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="rounded-xl border border-gray-100 bg-white py-2 shadow-lg dark:border-gray-800 dark:bg-gray-900">
+                    {link.children.map((child) => (
+                      <Link
+                        key={child.to + child.label}
+                        to={child.to}
+                        className="block px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-600 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-brand-400"
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={link.label}
+                to={link.to!}
+                className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400"
+              >
+                {link.label}
+              </Link>
+            )
+          )}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
-          <button
-            type="button"
-            aria-label="Compare"
-            className="hidden h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-brand-50 hover:text-brand-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 sm:flex sm:h-10 sm:w-10"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M7 4v16M17 4v16M4 8h6M14 16h6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === "dark"}
+              aria-label={
+                theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+              }
+              onClick={toggleTheme}
+              className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-gray-200 p-1 transition-colors dark:bg-gray-700"
+            >
+              <span
+                className={`h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${
+                  theme === "dark" ? "translate-x-6" : "translate-x-0"
+                }`}
               />
-            </svg>
-          </button>
+            </button>
+            {theme === "light" ? (
+              <Sun size={16} className="text-amber-500" />
+            ) : (
+              <Moon size={16} className="text-gray-100" />
+            )}
+          </div>
 
           <button
             type="button"
@@ -131,31 +183,11 @@ const { user, logout } = useAuth();
   </Link>
 )}
 
-          <Link to="/cart" className="flex items-center gap-2">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300 sm:h-10 sm:w-10">
+          <Link to="/cart" aria-label="Cart" className="flex items-center">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-brand-50 hover:text-brand-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 sm:h-10 sm:w-10">
               <ShoppingCart size={17} />
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-white">
-              {itemCount}
-              </span>
-            </span>
-            <span className="hidden text-xs leading-tight text-gray-500 dark:text-gray-400 sm:block">
-              CART
-              <span className="block text-sm font-bold text-gray-900 dark:text-white">
-                $1,689.00
-              </span>
             </span>
           </Link>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-brand-50 hover:text-brand-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 md:hidden sm:h-10 sm:w-10"
-          >
-            {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
-          </button>
 
           <button
             type="button"
@@ -170,16 +202,34 @@ const { user, logout } = useAuth();
 
       {menuOpen && (
         <nav className="flex flex-col gap-1 border-t border-gray-100 px-6 py-3 text-sm font-semibold text-gray-800 dark:border-gray-800 dark:text-gray-100 lg:hidden">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-gray-800"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) =>
+            link.children ? (
+              <div key={link.label} className="flex flex-col">
+                <span className="px-2 py-2 text-gray-500 dark:text-gray-400">
+                  {link.label}
+                </span>
+                {link.children.map((child) => (
+                  <Link
+                    key={child.to + child.label}
+                    to={child.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-lg px-4 py-2 font-medium hover:bg-gray-50 dark:hover:bg-gray-800"
+                  >
+                    {child.label}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link
+                key={link.label}
+                to={link.to!}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                {link.label}
+              </Link>
+            )
+          )}
         </nav>
       )}
     </header>

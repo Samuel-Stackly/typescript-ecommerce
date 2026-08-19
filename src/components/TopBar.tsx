@@ -1,8 +1,15 @@
-import { Phone, Moon, Sun, ChevronDown } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
+import { useState } from "react";
+import { Phone, ChevronDown } from "lucide-react";
+
+const languages = [
+  { code: "en", label: "Eng", flag: "🇺🇸" },
+  { code: "de", label: "German", flag: "🇩🇪" },
+  { code: "fr", label: "French", flag: "🇫🇷" },
+];
 
 export default function TopBar() {
-  const { theme, toggleTheme } = useTheme();
+  const [language, setLanguage] = useState(languages[0]);
+  const [langOpen, setLangOpen] = useState(false);
 
   return (
     <div className="hidden border-b border-gray-100 bg-white text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300 md:block">
@@ -31,20 +38,55 @@ export default function TopBar() {
           <button className="flex items-center gap-1">
             USD <ChevronDown size={14} />
           </button>
-          <button className="flex items-center gap-1">
-            <span aria-hidden>🇺🇸</span> Eng <ChevronDown size={14} />
-          </button>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
-            }
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-400 dark:hover:text-brand-400"
+          <div
+            className="relative"
+            onMouseEnter={() => setLangOpen(true)}
+            onMouseLeave={() => setLangOpen(false)}
           >
-            {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
-          </button>
+            <button
+              type="button"
+              className="flex items-center gap-1.5"
+              aria-haspopup="listbox"
+              aria-expanded={langOpen}
+              onClick={() => setLangOpen((open) => !open)}
+            >
+              <span aria-hidden>{language.flag}</span>
+              {language.label}
+              <ChevronDown size={14} />
+            </button>
+
+            {langOpen && (
+              <div className="absolute right-0 top-full z-30 min-w-[140px] pt-2">
+                <ul
+                  role="listbox"
+                  className="rounded-xl border border-gray-100 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+                >
+                  {languages.map((lang) => (
+                    <li key={lang.code}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={language.code === lang.code}
+                        onClick={() => {
+                          setLanguage(lang);
+                          setLangOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-gray-50 hover:text-brand-600 dark:hover:bg-gray-800 dark:hover:text-brand-400 ${
+                          language.code === lang.code
+                            ? "font-semibold text-brand-600 dark:text-brand-400"
+                            : "text-gray-700 dark:text-gray-200"
+                        }`}
+                      >
+                        <span aria-hidden>{lang.flag}</span>
+                        {lang.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
